@@ -1,0 +1,14 @@
+check,value,expected
+total_rows,1600,expected_1600
+unique_invocations,400,expected_400
+condition_count_baseline_noecon,400,expected_400
+condition_count_baseline_econ,400,expected_400
+condition_count_with_influencer_noecon,400,expected_400
+condition_count_with_influencer_econ,400,expected_400
+no_econ_rows,800,expected_800
+econ_rows,800,expected_800
+no_econ_zero_blocked_move_burden,800,expected_800
+no_econ_zero_final_affordability_blocked_share,800,expected_800
+reduced_key_collision_rows,1600,expected_1600_rows_in_400_colliding_invocation_groups
+full_key_unique,True,expected_true
+missing_input_target_values,0,expected_0

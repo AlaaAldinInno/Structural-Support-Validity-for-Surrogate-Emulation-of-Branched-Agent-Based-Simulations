@@ -1,0 +1,9 @@
+seed: 20260510
+n_grouped_cv_folds: 5
+group_key:
+  - size_L
+  - seed
+  - affordability_margin
+  - vacancy_fraction
+fixed_split_column: split
+

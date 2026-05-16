@@ -1,0 +1,9 @@
+outcome,condition,mean_prediction,max_prediction,structural_zero_rows,row_count
+blocked_move_burden,baseline_econ,1.0,1.0,0,1250
+blocked_move_burden,baseline_noecon,0.0,0.0,1250,1250
+blocked_move_burden,with_influencer_econ,1.0,1.0,0,1250
+blocked_move_burden,with_influencer_noecon,0.0,0.0,1250,1250
+final_affordability_blocked_share,baseline_econ,0.03539002640545368,0.05368969589471817,0,1250
+final_affordability_blocked_share,baseline_noecon,0.0,0.0,1250,1250
+final_affordability_blocked_share,with_influencer_econ,0.05067318330705166,0.06897302716970444,0,1250
+final_affordability_blocked_share,with_influencer_noecon,0.0,0.0,1250,1250

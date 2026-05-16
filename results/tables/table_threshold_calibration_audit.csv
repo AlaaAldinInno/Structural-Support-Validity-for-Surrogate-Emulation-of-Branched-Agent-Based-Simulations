@@ -1,0 +1,3 @@
+outcome,selected_family,high_regime_threshold_value,threshold_source,candidate_gamma_grid,selected_gamma,optimized_metric,binary_head_training_loss,probability_calibration_applied,notes
+blocked_move_burden,two_stage_classifier_regressor,0.1425105,train+validation 0.75 quantile,"0.10,0.15,...,0.90",0.5,fixed threshold (no calibration search),MSE-on-standardized-binary-target,NO,"Binary head is trained as a score regressor, not a BCE classifier."
+final_affordability_blocked_share,calibrated_threshold_model,0.07223575,train+validation 0.75 quantile,"0.10,0.15,...,0.90",0.25,F1 with balanced-accuracy tie-breaker,MSE-on-standardized-binary-target,NO,Calibration means threshold selection only.

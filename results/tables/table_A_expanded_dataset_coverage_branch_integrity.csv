@@ -1,0 +1,11 @@
+check,status,observed,expected,failing_row_ids,failing_row_count
+total_row_count,PASS,1600,>=1500,,0
+unique_invocation_count,PASS,400,>=375,,0
+rows_per_condition,PASS,"{""baseline_econ"": 400, ""baseline_noecon"": 400, ""with_influencer_econ"": 400, ""with_influencer_noecon"": 400}",all four expected conditions present,,0
+missing_condition_check,PASS,none,none,,0
+exactly_four_condition_rows_per_invocation,PASS,0,0,,0
+duplicate_condition_row_check,PASS,0,0,,0
+noecon_blocked_move_burden_zero,PASS,800/800,all no-economy rows zero,,0
+noecon_final_affordability_blocked_share_zero,PASS,800/800,all no-economy rows zero,,0
+economy_active_primary_targets_bounded,PASS,800/800,"all economy-active primary targets in [0,1]",,0
+target_values_within_expected_support,PASS,0,0,,0

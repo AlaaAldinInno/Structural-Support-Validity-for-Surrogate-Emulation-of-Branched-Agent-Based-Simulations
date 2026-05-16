@@ -1,0 +1,14 @@
+name: structural-masking
+channels:
+  - conda-forge
+  - pytorch
+dependencies:
+  - python=3.10
+  - numpy=1.24.4
+  - pandas=2.3.2
+  - scipy=1.15.3
+  - scikit-learn=1.7.2
+  - matplotlib=3.10.6
+  - pyyaml=6.0.2
+  - pytorch=2.0.1
+

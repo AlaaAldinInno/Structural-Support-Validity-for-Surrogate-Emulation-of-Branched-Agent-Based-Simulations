@@ -1,0 +1,8 @@
+dense_grid_unique_invocations: 2542
+dense_grid_condition_rows: 10168
+observed_mean_runtime_seconds: 24.560258091
+conservative_runtime_model_seconds: 397329.833208
+surrogate_inference_seconds: 0.465723
+direct_dense_sweep_executed: false
+interpretation: estimate_only
+

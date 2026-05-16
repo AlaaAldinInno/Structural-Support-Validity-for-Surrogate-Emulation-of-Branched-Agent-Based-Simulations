@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the associated paper and this code release."
+title: "Model-Agnostic Structural Masking for Branched Simulator Surrogates"
+version: "0.1.0"
+date-released: "2026-05-14"
+authors:
+  - family-names: "Hajjar"
+    given-names: "Alaa Aldin"
+  - family-names: "Beklaryan"
+    given-names: "Armen"
+repository-code: "TO BE ADDED AFTER GITHUB UPLOAD"
+license: "MIT"
+
