@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-python scripts/00_generate_expanded_dataset_from_simulator.py
-python scripts/01_check_dataset_integrity.py
-python scripts/02_run_model_agnostic_masking.py
-python scripts/03_run_capacity_ablation.py
-python scripts/05_generate_runtime_estimate.py
-python scripts/06_generate_tables.py
+PYTHON_BIN="${PYTHON:-python}"
+
+"${PYTHON_BIN}" scripts/00_generate_expanded_dataset_from_simulator.py
+"${PYTHON_BIN}" scripts/01_check_dataset_integrity.py
+"${PYTHON_BIN}" scripts/02_run_model_agnostic_masking.py
+"${PYTHON_BIN}" scripts/03_run_capacity_ablation.py
+"${PYTHON_BIN}" scripts/05_generate_runtime_estimate.py
+"${PYTHON_BIN}" scripts/06_generate_tables.py

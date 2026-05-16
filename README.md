@@ -82,6 +82,15 @@ bash reproduce_tables.sh
 bash reproduce_figures.sh
 ```
 
+On Windows, run the shell wrappers from Git Bash. If `bash` opens WSL and no
+Linux distribution is installed, either run the Python commands directly or use
+Git Bash explicitly. The wrappers also accept a Python override:
+
+```bash
+PYTHON=/c/Users/<user>/anaconda3/envs/<env>/python.exe bash reproduce_tables.sh
+PYTHON=/c/Users/<user>/anaconda3/envs/<env>/python.exe bash reproduce_figures.sh
+```
+
 ## What Each Step Does
 
 - Branch-integrity checks: `scripts/01_check_dataset_integrity.py`

@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import argparse
 import csv
@@ -38,7 +38,7 @@ def build_commands(runner: Path, workers: int, sizes, seeds, margins, vacancies)
             for vacancy in vacancies:
                 command = [
                     str(runner),
-                    "run_paper2_core_revised_strict",
+                    "run_structural_core_revised_strict",
                     "--workers",
                     str(workers),
                     "--min-size",

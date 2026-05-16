@@ -1,12 +1,31 @@
 cff-version: 1.2.0
-message: "If you use this repository, please cite the associated paper and this code release."
-title: "Model-Agnostic Structural Masking for Branched Simulator Surrogates"
+message: "If you use this software or dataset, please cite the associated paper and this repository."
+type: software
+title: "Structural-Support Validity for Surrogate Emulation of Branched Agent-Based Simulations"
 version: "0.1.0"
-date-released: "2026-05-14"
+date-released: "2026-05-16"
 authors:
   - family-names: "Hajjar"
     given-names: "Alaa Aldin"
   - family-names: "Beklaryan"
     given-names: "Armen"
+repository-code: "https://github.com/AlaaAldinInno/Structural-Support-Validity-for-Surrogate-Emulation-of-Branched-Agent-Based-Simulations"
 license: "MIT"
-
+keywords:
+  - "agent-based simulation"
+  - "surrogate modeling"
+  - "structural-support validity"
+  - "branch-aware representation"
+  - "computational social science"
+abstract: "Code, processed data, simulator source, and reproduction scripts for evaluating hard simulator-derived support masks in surrogate emulation of a branched affordability-constrained segregation ABM."
+preferred-citation:
+  type: article
+  title: "Structural-Support Validity for Surrogate Emulation of Branched Agent-Based Simulations"
+  authors:
+    - family-names: "Hajjar"
+      given-names: "Alaa Aldin"
+    - family-names: "Beklaryan"
+      given-names: "Armen"
+  year: 2026
+  journal: "Machine Learning and Knowledge Extraction"
+  notes: "Manuscript in preparation/submission; final bibliographic details and DOI to be added after publication."

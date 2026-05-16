@@ -41,7 +41,9 @@ This clean release package supports the structural-support validity paper artifa
 - `figures/`: generated paper figures.
 - `results/tables/` and `results/figures/`: lightweight output copies.
 - `MANUSCRIPT_ARTIFACT_MAP.md`: maps manuscript claims, tables, and figures to scripts/data.
+- `REPRODUCIBILITY_CHECK.md`: records the fresh reproduction commands and results.
 - `docs/simulator_build_check.md`: records the simulator build check and manifest-generation check.
+- `.gitattributes`: keeps source, metadata, and generated text artifacts in a stable line-ending format.
 
 ## Exclusions
 

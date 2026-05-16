@@ -1,4 +1,4 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include <array>
 #include <cassert>
 #include <chrono>
@@ -97,24 +97,24 @@ struct SimConfig {
     double convergence_jammed_blocked_rate_threshold = 0.8;
 
     bool log_decisions = false;
-    std::string decision_log_dir = "outputs_ai/decision_logs/paper2";
+    std::string decision_log_dir = "outputs_ai/decision_logs/structural";
     int candidate_sample_size = 32;
     std::string decision_log_run_tag;
     std::string decision_log_condition;
     std::string decision_log_experiment_family = "affordability_constrained_relocation";
 
     bool log_pre_decision_snapshots = false;
-    std::string snapshot_log_dir = "outputs_ai/diagnostics/paper2_snapshot_equivalence/snapshots";
+    std::string snapshot_log_dir = "outputs_ai/diagnostics/structural_snapshot_equivalence/snapshots";
     int snapshot_max_steps = -1;
     int snapshot_max_decisions = -1;
     std::string snapshot_format = "csv";
     bool snapshot_stop_after_limit = false;
 };
 
-bool is_core_paper2_condition(const SimConfig& cfg);
-std::string paper2_core_condition(const SimConfig& cfg);
-std::string paper2_condition_display(const SimConfig& cfg);
-std::string paper2_condition_id(const SimConfig& cfg);
+bool is_core_structural_condition(const SimConfig& cfg);
+std::string structural_core_condition(const SimConfig& cfg);
+std::string structural_condition_display(const SimConfig& cfg);
+std::string structural_condition_id(const SimConfig& cfg);
 
 struct StepMetrics {
     int step{};
@@ -992,7 +992,7 @@ struct PaperSimulator {
 
         write_csv_row(decision_log, {
             decision_id,
-            "paper2",
+            "structural",
             cfg.decision_log_experiment_family,
             condition_name(),
             cfg.variant,
@@ -1106,7 +1106,7 @@ struct PaperSimulator {
         write_csv_row(snapshot_decision_log, {
             tag,
             decision_id,
-            "paper2",
+            "structural",
             condition_name(),
             cfg.variant,
             std::to_string(cfg.size),
@@ -1121,10 +1121,10 @@ struct PaperSimulator {
             snapshot_num(current_satisfaction),
             snapshot_num(tau_t),
             flag(cfg.use_economic_constraint),
-            paper2_condition_id(cfg),
-            paper2_condition_display(cfg),
-            paper2_core_condition(cfg),
-            flag(is_core_paper2_condition(cfg))
+            structural_condition_id(cfg),
+            structural_condition_display(cfg),
+            structural_core_condition(cfg),
+            flag(is_core_structural_condition(cfg))
         });
 
         for (int s = 0; s < n; ++s) {
@@ -1803,21 +1803,21 @@ std::string influence_topology(const SimConfig& cfg) {
     return cfg.social_graph_mode == "none" ? "local_only" : "multilayer";
 }
 
-std::string paper2_condition(const SimConfig& cfg) {
+std::string structural_condition(const SimConfig& cfg) {
     return influence_topology(cfg) + std::string(cfg.use_economic_constraint ? "_econ" : "_noecon");
 }
 
-constexpr int kCorePaper2Steps = 16;
-constexpr int kRevisedPaper2MaxSteps = 500;
-constexpr int kRevisedPaper2LongHorizonSteps = 500;
-constexpr int kRevisedPaper2ConvergenceWindow = 10;
-constexpr int kRevisedPaper2ConvergenceMinSteps = 20;
-constexpr double kRevisedPaper2ConvergenceMoveRateThreshold = 0.01;
-constexpr double kRevisedPaper2ConvergenceBlockedRateRangeThreshold = -1.0;
-constexpr double kRevisedPaper2JammedBlockedRateThreshold = 0.8;
-constexpr double kDefaultPaper2VacancyFraction = 0.22;
+constexpr int kCoreStructuralSteps = 16;
+constexpr int kRevisedStructuralMaxSteps = 500;
+constexpr int kRevisedStructuralLongHorizonSteps = 500;
+constexpr int kRevisedStructuralConvergenceWindow = 10;
+constexpr int kRevisedStructuralConvergenceMinSteps = 20;
+constexpr double kRevisedStructuralConvergenceMoveRateThreshold = 0.01;
+constexpr double kRevisedStructuralConvergenceBlockedRateRangeThreshold = -1.0;
+constexpr double kRevisedStructuralJammedBlockedRateThreshold = 0.8;
+constexpr double kDefaultStructuralVacancyFraction = 0.22;
 
-std::vector<int> paper2_seeds_for(const std::string& seed_set);
+std::vector<int> structural_seeds_for(const std::string& seed_set);
 
 std::string step_timing_convention() { return "decision_counts__post_update_state"; }
 
@@ -1892,28 +1892,28 @@ std::string stop_policy_path_tag(const SimConfig& cfg) {
     return out.str();
 }
 
-std::string paper2_study_scope(const SimConfig& cfg) {
+std::string structural_study_scope(const SimConfig& cfg) {
     return cfg.study_scope.empty() ? "legacy" : cfg.study_scope;
 }
 
-bool is_core_paper2_condition(const SimConfig& cfg) {
+bool is_core_structural_condition(const SimConfig& cfg) {
     if (cfg.social_graph_mode != "none") return false;
     if (cfg.variant == "baseline") return cfg.gcn_layers == 1;
     if (cfg.variant == "with_influencer") return cfg.gcn_layers == 1;
     return false;
 }
 
-std::string paper2_core_condition(const SimConfig& cfg) {
-    if (!is_core_paper2_condition(cfg)) return "";
+std::string structural_core_condition(const SimConfig& cfg) {
+    if (!is_core_structural_condition(cfg)) return "";
     const std::string econ = cfg.use_economic_constraint ? "econ" : "noecon";
     if (cfg.variant == "baseline") return "baseline + local_only + " + econ;
     if (cfg.variant == "with_influencer") return "with_influencer + L1 + local_only + " + econ;
     return "";
 }
 
-std::string paper2_condition_display(const SimConfig& cfg) {
+std::string structural_condition_display(const SimConfig& cfg) {
     std::ostringstream out;
-    const std::string core = paper2_core_condition(cfg);
+    const std::string core = structural_core_condition(cfg);
     if (!core.empty()) {
         out << core;
     } else {
@@ -1926,19 +1926,19 @@ std::string paper2_condition_display(const SimConfig& cfg) {
 
     if (cfg.stop_policy == "convergence") {
         out << " + conv";
-    } else if (cfg.steps != kCorePaper2Steps) {
+    } else if (cfg.steps != kCoreStructuralSteps) {
         out << " + T" << cfg.steps;
     }
     if (std::abs(cfg.affordability_margin) > 1e-12) {
         out << " + a=" << trim_float(cfg.affordability_margin, 2);
     }
-    if (std::abs(cfg.empty_fraction - kDefaultPaper2VacancyFraction) > 1e-12) {
+    if (std::abs(cfg.empty_fraction - kDefaultStructuralVacancyFraction) > 1e-12) {
         out << " + vacancy=" << trim_float(cfg.empty_fraction, 2);
     }
     return out.str();
 }
 
-std::string paper2_condition_id(const SimConfig& cfg) {
+std::string structural_condition_id(const SimConfig& cfg) {
     std::ostringstream out;
     out << cfg.variant
         << "__L" << cfg.gcn_layers
@@ -1977,7 +1977,7 @@ std::string fmt_legacy_tag(const SimConfig& cfg) {
     return out.str();
 }
 
-std::string fmt_paper2_tag(const SimConfig& cfg) {
+std::string fmt_structural_tag(const SimConfig& cfg) {
     std::ostringstream out;
     out << short_variant_tag(cfg.variant)
         << "_z" << cfg.size
@@ -2029,9 +2029,9 @@ void write_legacy_metrics_csv(const fs::path& path, const std::vector<StepMetric
     }
 }
 
-std::string paper2_metrics_header() {
+std::string structural_metrics_header() {
     return "run_tag,study_scope,is_core_condition,core_condition,condition_id,condition_display,variant,size,seed,layers,similarity,"
-           "influence_topology,paper2_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
+           "influence_topology,structural_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
            "rebuild_social_graph_each_step,use_economic_constraint,wealth_mode,wealth_mean,wealth_std,neighborhood_cost_mode,"
            "affordability_margin,baseline_move_policy,empty_neighbor_satisfaction_mode,empty_target_acceptability_mode,"
            "empty_fraction,seed_set,stop_policy,max_steps,convergence_window,convergence_min_steps,"
@@ -2045,22 +2045,22 @@ std::string paper2_metrics_header() {
            "post_drift,step_timing_convention,frame_state_convention\n";
 }
 
-std::string paper2_metrics_row(const SimConfig& cfg, const std::string& run_tag, const StepMetrics& row) {
+std::string structural_metrics_row(const SimConfig& cfg, const std::string& run_tag, const StepMetrics& row) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(6);
     out << run_tag << ","
-        << paper2_study_scope(cfg) << ","
-        << (is_core_paper2_condition(cfg) ? 1 : 0) << ","
-        << paper2_core_condition(cfg) << ","
-        << paper2_condition_id(cfg) << ","
-        << paper2_condition_display(cfg) << ","
+        << structural_study_scope(cfg) << ","
+        << (is_core_structural_condition(cfg) ? 1 : 0) << ","
+        << structural_core_condition(cfg) << ","
+        << structural_condition_id(cfg) << ","
+        << structural_condition_display(cfg) << ","
         << cfg.variant << ","
         << cfg.size << ","
         << cfg.seed << ","
         << cfg.gcn_layers << ","
         << cfg.similarity << ","
         << influence_topology(cfg) << ","
-        << paper2_condition(cfg) << ","
+        << structural_condition(cfg) << ","
         << cfg.social_graph_mode << ","
         << cfg.social_k << ","
         << cfg.social_rewire_prob << ","
@@ -2121,19 +2121,19 @@ std::string paper2_metrics_row(const SimConfig& cfg, const std::string& run_tag,
     return out.str();
 }
 
-void write_paper2_metrics_csv(const fs::path& path, const SimConfig& cfg, const std::string& run_tag,
+void write_structural_metrics_csv(const fs::path& path, const SimConfig& cfg, const std::string& run_tag,
                               const std::vector<StepMetrics>& rows) {
     fs::create_directories(path.parent_path());
     std::ofstream out(path);
-    out << paper2_metrics_header();
+    out << structural_metrics_header();
     for (const auto& row : rows) {
-        out << paper2_metrics_row(cfg, run_tag, row) << "\n";
+        out << structural_metrics_row(cfg, run_tag, row) << "\n";
     }
 }
 
-std::string paper2_final_runs_header() {
+std::string structural_final_runs_header() {
     return "run_tag,study_scope,is_core_condition,core_condition,condition_id,condition_display,variant,size,seed,layers,similarity,"
-           "influence_topology,paper2_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
+           "influence_topology,structural_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
            "rebuild_social_graph_each_step,use_economic_constraint,wealth_mode,wealth_mean,wealth_std,neighborhood_cost_mode,"
            "affordability_margin,baseline_move_policy,empty_neighbor_satisfaction_mode,empty_target_acceptability_mode,"
            "empty_fraction,seed_set,stop_policy,max_steps,convergence_window,convergence_min_steps,"
@@ -2149,18 +2149,18 @@ std::string paper2_final_runs_header() {
            "recent_blocked_move_rate_range,recent_entropy_range,recent_entropy_delta,recent_drift_range,stop_reason\n";
 }
 
-std::string paper2_final_runs_row(const FinalRow& row) {
+std::string structural_final_runs_row(const FinalRow& row) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(6);
     out << row.run_tag << ","
-        << paper2_study_scope(row.cfg) << ","
-        << (is_core_paper2_condition(row.cfg) ? 1 : 0) << ","
-        << paper2_core_condition(row.cfg) << ","
-        << paper2_condition_id(row.cfg) << ","
-        << paper2_condition_display(row.cfg) << ","
+        << structural_study_scope(row.cfg) << ","
+        << (is_core_structural_condition(row.cfg) ? 1 : 0) << ","
+        << structural_core_condition(row.cfg) << ","
+        << structural_condition_id(row.cfg) << ","
+        << structural_condition_display(row.cfg) << ","
         << row.cfg.variant << "," << row.cfg.size << "," << row.cfg.seed << ","
         << row.cfg.gcn_layers << "," << row.cfg.similarity << "," << influence_topology(row.cfg) << ","
-        << paper2_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
+        << structural_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
         << row.cfg.social_rewire_prob << "," << row.cfg.residential_weight << "," << row.cfg.social_weight << ","
         << (row.cfg.rebuild_social_graph_each_step ? 1 : 0) << ","
         << (row.cfg.use_economic_constraint ? 1 : 0) << "," << row.cfg.wealth_mode << "," << row.cfg.wealth_mean << ","
@@ -2192,9 +2192,9 @@ std::string paper2_final_runs_row(const FinalRow& row) {
     return out.str();
 }
 
-std::string paper2_cluster_summary_header() {
+std::string structural_cluster_summary_header() {
     return "run_tag,study_scope,is_core_condition,core_condition,condition_id,condition_display,variant,size,seed,layers,similarity,"
-           "influence_topology,paper2_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
+           "influence_topology,structural_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
            "use_economic_constraint,wealth_mode,wealth_mean,wealth_std,neighborhood_cost_mode,affordability_margin,"
            "baseline_move_policy,empty_neighbor_satisfaction_mode,empty_target_acceptability_mode,empty_fraction,seed_set,"
            "stop_policy,max_steps,convergence_window,convergence_min_steps,"
@@ -2204,18 +2204,18 @@ std::string paper2_cluster_summary_header() {
            "frac_largest_red,frac_largest_green,frac_largest_blue\n";
 }
 
-std::string paper2_cluster_summary_row(const FinalRow& row) {
+std::string structural_cluster_summary_row(const FinalRow& row) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(6);
     out << row.run_tag << ","
-        << paper2_study_scope(row.cfg) << ","
-        << (is_core_paper2_condition(row.cfg) ? 1 : 0) << ","
-        << paper2_core_condition(row.cfg) << ","
-        << paper2_condition_id(row.cfg) << ","
-        << paper2_condition_display(row.cfg) << ","
+        << structural_study_scope(row.cfg) << ","
+        << (is_core_structural_condition(row.cfg) ? 1 : 0) << ","
+        << structural_core_condition(row.cfg) << ","
+        << structural_condition_id(row.cfg) << ","
+        << structural_condition_display(row.cfg) << ","
         << row.cfg.variant << "," << row.cfg.size << "," << row.cfg.seed << ","
         << row.cfg.gcn_layers << "," << row.cfg.similarity << "," << influence_topology(row.cfg) << ","
-        << paper2_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
+        << structural_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
         << row.cfg.social_rewire_prob << "," << row.cfg.residential_weight << "," << row.cfg.social_weight << ","
         << (row.cfg.use_economic_constraint ? 1 : 0) << "," << row.cfg.wealth_mode << "," << row.cfg.wealth_mean << ","
         << row.cfg.wealth_std << "," << row.cfg.neighborhood_cost_mode << "," << row.cfg.affordability_margin << ","
@@ -2234,9 +2234,9 @@ std::string paper2_cluster_summary_row(const FinalRow& row) {
     return out.str();
 }
 
-std::string paper2_cluster_distribution_header() {
+std::string structural_cluster_distribution_header() {
     return "run_tag,study_scope,is_core_condition,core_condition,condition_id,condition_display,variant,size,seed,layers,similarity,"
-           "influence_topology,paper2_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
+           "influence_topology,structural_condition,social_graph_mode,social_k,social_rewire_prob,residential_weight,social_weight,"
            "use_economic_constraint,wealth_mode,wealth_mean,wealth_std,neighborhood_cost_mode,affordability_margin,"
            "baseline_move_policy,empty_neighbor_satisfaction_mode,empty_target_acceptability_mode,empty_fraction,seed_set,"
            "stop_policy,max_steps,convergence_window,convergence_min_steps,"
@@ -2244,7 +2244,7 @@ std::string paper2_cluster_distribution_header() {
            "convergence_drift_range_threshold,convergence_jammed_blocked_rate_threshold,species,num_clusters,cluster_sizes\n";
 }
 
-std::vector<std::string> paper2_cluster_distribution_rows(const FinalRow& row) {
+std::vector<std::string> structural_cluster_distribution_rows(const FinalRow& row) {
     std::vector<std::string> out_rows;
     const std::array<std::string, 3> species_names{"red", "green", "blue"};
     for (int g = 0; g < 3; ++g) {
@@ -2257,14 +2257,14 @@ std::vector<std::string> paper2_cluster_distribution_rows(const FinalRow& row) {
         std::ostringstream out;
         out << std::fixed << std::setprecision(6);
         out << row.run_tag << ","
-            << paper2_study_scope(row.cfg) << ","
-            << (is_core_paper2_condition(row.cfg) ? 1 : 0) << ","
-            << paper2_core_condition(row.cfg) << ","
-            << paper2_condition_id(row.cfg) << ","
-            << paper2_condition_display(row.cfg) << ","
+            << structural_study_scope(row.cfg) << ","
+            << (is_core_structural_condition(row.cfg) ? 1 : 0) << ","
+            << structural_core_condition(row.cfg) << ","
+            << structural_condition_id(row.cfg) << ","
+            << structural_condition_display(row.cfg) << ","
             << row.cfg.variant << "," << row.cfg.size << "," << row.cfg.seed << ","
             << row.cfg.gcn_layers << "," << row.cfg.similarity << "," << influence_topology(row.cfg) << ","
-            << paper2_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
+            << structural_condition(row.cfg) << "," << row.cfg.social_graph_mode << "," << row.cfg.social_k << ","
             << row.cfg.social_rewire_prob << "," << row.cfg.residential_weight << "," << row.cfg.social_weight << ","
             << (row.cfg.use_economic_constraint ? 1 : 0) << "," << row.cfg.wealth_mode << "," << row.cfg.wealth_mean << ","
             << row.cfg.wealth_std << "," << row.cfg.neighborhood_cost_mode << "," << row.cfg.affordability_margin << ","
@@ -2336,15 +2336,15 @@ void rebuild_csv_from_row_dirs(const std::vector<fs::path>& row_dirs, const fs::
     }
 }
 
-std::vector<fs::path> paper2_run_row_dirs(const fs::path& out_dir) {
+std::vector<fs::path> structural_run_row_dirs(const fs::path& out_dir) {
     return {out_dir / "rr", out_dir / "run_rows", out_dir / "final_run_rows"};
 }
 
-std::vector<fs::path> paper2_cluster_row_dirs(const fs::path& out_dir) {
+std::vector<fs::path> structural_cluster_row_dirs(const fs::path& out_dir) {
     return {out_dir / "cr", out_dir / "cluster_rows", out_dir / "final_cluster_rows"};
 }
 
-std::vector<fs::path> paper2_cluster_dist_row_dirs(const fs::path& out_dir) {
+std::vector<fs::path> structural_cluster_dist_row_dirs(const fs::path& out_dir) {
     return {out_dir / "dr", out_dir / "cluster_dist_rows", out_dir / "final_cluster_distribution_rows"};
 }
 
@@ -2355,18 +2355,18 @@ bool row_exists_in_any_dir(const std::vector<fs::path>& row_dirs, const std::str
     return false;
 }
 
-void rebuild_paper2_summary_outputs(const fs::path& out_dir) {
-    rebuild_csv_from_row_dirs(paper2_run_row_dirs(out_dir), out_dir / "final_runs.csv");
-    rebuild_csv_from_row_dirs(paper2_cluster_row_dirs(out_dir), out_dir / "final_clusters.csv");
-    rebuild_csv_from_row_dirs(paper2_cluster_dist_row_dirs(out_dir), out_dir / "final_cluster_distributions.csv");
+void rebuild_structural_summary_outputs(const fs::path& out_dir) {
+    rebuild_csv_from_row_dirs(structural_run_row_dirs(out_dir), out_dir / "final_runs.csv");
+    rebuild_csv_from_row_dirs(structural_cluster_row_dirs(out_dir), out_dir / "final_clusters.csv");
+    rebuild_csv_from_row_dirs(structural_cluster_dist_row_dirs(out_dir), out_dir / "final_cluster_distributions.csv");
 }
 
-bool paper2_run_is_complete(const fs::path& out_dir, const SimConfig& cfg) {
-    const std::string run_tag = fmt_paper2_tag(cfg);
+bool structural_run_is_complete(const fs::path& out_dir, const SimConfig& cfg) {
+    const std::string run_tag = fmt_structural_tag(cfg);
     return fs::exists(out_dir / "metrics" / (run_tag + ".csv")) &&
-           row_exists_in_any_dir(paper2_run_row_dirs(out_dir), run_tag + ".csv") &&
-           row_exists_in_any_dir(paper2_cluster_row_dirs(out_dir), run_tag + ".csv") &&
-           row_exists_in_any_dir(paper2_cluster_dist_row_dirs(out_dir), run_tag + ".csv");
+           row_exists_in_any_dir(structural_run_row_dirs(out_dir), run_tag + ".csv") &&
+           row_exists_in_any_dir(structural_cluster_row_dirs(out_dir), run_tag + ".csv") &&
+           row_exists_in_any_dir(structural_cluster_dist_row_dirs(out_dir), run_tag + ".csv");
 }
 
 int cell_px_for(int size) {
@@ -2375,19 +2375,19 @@ int cell_px_for(int size) {
     return 1;
 }
 
-FinalRow run_one(const fs::path& out_dir, const SimConfig& cfg_in, bool paper2_mode) {
+FinalRow run_one(const fs::path& out_dir, const SimConfig& cfg_in, bool structural_mode) {
     SimConfig cfg = cfg_in;
-    const auto run_tag = paper2_mode ? fmt_paper2_tag(cfg) : fmt_legacy_tag(cfg);
+    const auto run_tag = structural_mode ? fmt_structural_tag(cfg) : fmt_legacy_tag(cfg);
     cfg.decision_log_run_tag = run_tag;
     if (cfg.decision_log_condition.empty()) {
-        cfg.decision_log_condition = paper2_mode ? paper2_condition_display(cfg) : cfg.variant;
+        cfg.decision_log_condition = structural_mode ? structural_condition_display(cfg) : cfg.variant;
     }
     PaperSimulator sim(cfg);
     std::vector<FrameSnapshot> frames;
     const auto metrics = sim.run(frames);
 
-    if (paper2_mode) {
-        write_paper2_metrics_csv(out_dir / "metrics" / (run_tag + ".csv"), cfg, run_tag, metrics);
+    if (structural_mode) {
+        write_structural_metrics_csv(out_dir / "metrics" / (run_tag + ".csv"), cfg, run_tag, metrics);
     } else {
         write_legacy_metrics_csv(out_dir / "metrics" / (run_tag + ".csv"), metrics);
     }
@@ -2425,13 +2425,13 @@ FinalRow run_one(const fs::path& out_dir, const SimConfig& cfg_in, bool paper2_m
     }
 
     FinalRow final_row{cfg, metrics.back(), sim.compute_final_clusters(), final_metrics, run_tag};
-    if (paper2_mode) {
-        write_single_row_csv(out_dir / "rr" / (run_tag + ".csv"), paper2_final_runs_header(),
-                             paper2_final_runs_row(final_row));
-        write_single_row_csv(out_dir / "cr" / (run_tag + ".csv"), paper2_cluster_summary_header(),
-                             paper2_cluster_summary_row(final_row));
+    if (structural_mode) {
+        write_single_row_csv(out_dir / "rr" / (run_tag + ".csv"), structural_final_runs_header(),
+                             structural_final_runs_row(final_row));
+        write_single_row_csv(out_dir / "cr" / (run_tag + ".csv"), structural_cluster_summary_header(),
+                             structural_cluster_summary_row(final_row));
         write_multi_row_csv(out_dir / "dr" / (run_tag + ".csv"),
-                            paper2_cluster_distribution_header(), paper2_cluster_distribution_rows(final_row));
+                            structural_cluster_distribution_header(), structural_cluster_distribution_rows(final_row));
     }
 
     return final_row;
@@ -2479,9 +2479,9 @@ void write_legacy_summary_outputs(const fs::path& out_dir, const std::vector<Fin
     }
 }
 
-void write_paper2_summary_outputs(const fs::path& out_dir, const std::vector<FinalRow>& rows) {
+void write_structural_summary_outputs(const fs::path& out_dir, const std::vector<FinalRow>& rows) {
     (void)rows;
-    rebuild_paper2_summary_outputs(out_dir);
+    rebuild_structural_summary_outputs(out_dir);
 }
 
 std::vector<int> build_sizes(int min_size, int max_size, int step_size) {
@@ -2500,7 +2500,7 @@ std::vector<int> parse_int_list_csv(const std::string& text) {
     return values;
 }
 
-void prepare_paper2_output_dirs(const fs::path& out_dir) {
+void prepare_structural_output_dirs(const fs::path& out_dir) {
     fs::create_directories(out_dir / "metrics");
     fs::create_directories(out_dir / "frames");
     fs::create_directories(out_dir / "rr");
@@ -2514,7 +2514,7 @@ void write_seed_manifest(const fs::path& out_dir, const std::string& seed_set) {
     fs::create_directories(out_dir);
     std::ofstream out(out_dir / "seed_manifest.csv");
     out << "seed_set,seed_index,seed\n";
-    auto seeds = paper2_seeds_for(seed_set);
+    auto seeds = structural_seeds_for(seed_set);
     if (!g_seed_override.empty()) seeds = g_seed_override;
     for (std::size_t idx = 0; idx < seeds.size(); ++idx) {
         out << seed_set << "," << idx << "," << seeds[idx] << "\n";
@@ -2528,7 +2528,7 @@ void print_job_grid_summary(const std::string& label, const JobGridResult& resul
 
 struct DecisionLoggingCliOptions {
     bool enabled = false;
-    std::string dir = "outputs_ai/decision_logs/paper2";
+    std::string dir = "outputs_ai/decision_logs/structural";
     int candidate_sample_size = 32;
 };
 
@@ -2536,7 +2536,7 @@ DecisionLoggingCliOptions g_decision_logging;
 
 struct SnapshotLoggingCliOptions {
     bool enabled = false;
-    std::string dir = "outputs_ai/diagnostics/paper2_snapshot_equivalence/snapshots";
+    std::string dir = "outputs_ai/diagnostics/structural_snapshot_equivalence/snapshots";
     int max_steps = -1;
     int max_decisions = -1;
     std::string format = "csv";
@@ -2547,7 +2547,7 @@ SnapshotLoggingCliOptions g_snapshot_logging;
 
 bool g_record_frames = true;
 
-JobGridResult run_job_grid(const fs::path& out_dir, const std::vector<SimConfig>& jobs, int workers, bool paper2_mode) {
+JobGridResult run_job_grid(const fs::path& out_dir, const std::vector<SimConfig>& jobs, int workers, bool structural_mode) {
     JobGridResult result;
     std::vector<std::future<FinalRow>> running;
     size_t idx = 0;
@@ -2568,12 +2568,12 @@ JobGridResult run_job_grid(const fs::path& out_dir, const std::vector<SimConfig>
                 cfg.snapshot_stop_after_limit = g_snapshot_logging.stop_after_limit;
             }
             cfg.record_frames = g_record_frames;
-            if (paper2_mode && !g_decision_logging.enabled && !g_snapshot_logging.enabled && paper2_run_is_complete(out_dir, cfg)) {
+            if (structural_mode && !g_decision_logging.enabled && !g_snapshot_logging.enabled && structural_run_is_complete(out_dir, cfg)) {
                 ++result.skipped_existing;
                 continue;
             }
             ++result.executed;
-            running.push_back(std::async(std::launch::async, [out_dir, cfg, paper2_mode]() { return run_one(out_dir, cfg, paper2_mode); }));
+            running.push_back(std::async(std::launch::async, [out_dir, cfg, structural_mode]() { return run_one(out_dir, cfg, structural_mode); }));
         }
         for (size_t i = 0; i < running.size();) {
             if (running[i].wait_for(std::chrono::milliseconds(10)) == std::future_status::ready) {
@@ -2588,18 +2588,18 @@ JobGridResult run_job_grid(const fs::path& out_dir, const std::vector<SimConfig>
     return result;
 }
 
-std::vector<int> legacy_paper2_seeds() {
+std::vector<int> legacy_structural_seeds() {
     return {11, 42, 20, 17, 22, 605, 70};
 }
 
-std::vector<int> revised_paper2_seeds() {
+std::vector<int> revised_structural_seeds() {
     return {11, 17, 20, 22, 42, 70, 605, 101, 131, 151, 181, 211, 241, 271, 307,
             347, 389, 431, 463, 509, 557, 601, 647, 701, 761, 809, 863, 911, 977, 1031};
 }
 
-std::vector<int> paper2_seeds_for(const std::string& seed_set) {
-    if (seed_set == "legacy7") return legacy_paper2_seeds();
-    if (seed_set == "revised30") return revised_paper2_seeds();
+std::vector<int> structural_seeds_for(const std::string& seed_set) {
+    if (seed_set == "legacy7") return legacy_structural_seeds();
+    if (seed_set == "revised30") return revised_structural_seeds();
     throw std::runtime_error("Unsupported seed_set: " + seed_set);
 }
 
@@ -2621,37 +2621,37 @@ std::vector<std::string> empty_neighbor_mode_sensitivity_values() {
 
 void apply_legacy_fixed_defaults(SimConfig& cfg) {
     cfg.stop_policy = "fixed";
-    cfg.convergence_window = kRevisedPaper2ConvergenceWindow;
-    cfg.convergence_min_steps = kRevisedPaper2ConvergenceMinSteps;
+    cfg.convergence_window = kRevisedStructuralConvergenceWindow;
+    cfg.convergence_min_steps = kRevisedStructuralConvergenceMinSteps;
     cfg.convergence_move_rate_threshold = -1.0;
     cfg.convergence_blocked_rate_range_threshold = -1.0;
     cfg.convergence_entropy_range_threshold = -1.0;
     cfg.convergence_drift_range_threshold = -1.0;
-    cfg.convergence_jammed_blocked_rate_threshold = kRevisedPaper2JammedBlockedRateThreshold;
+    cfg.convergence_jammed_blocked_rate_threshold = kRevisedStructuralJammedBlockedRateThreshold;
 }
 
-void apply_revised_convergence_defaults(SimConfig& cfg, int max_steps = kRevisedPaper2MaxSteps) {
+void apply_revised_convergence_defaults(SimConfig& cfg, int max_steps = kRevisedStructuralMaxSteps) {
     cfg.stop_policy = "convergence";
     cfg.steps = max_steps;
-    cfg.convergence_window = kRevisedPaper2ConvergenceWindow;
-    cfg.convergence_min_steps = kRevisedPaper2ConvergenceMinSteps;
-    cfg.convergence_move_rate_threshold = kRevisedPaper2ConvergenceMoveRateThreshold;
-    cfg.convergence_blocked_rate_range_threshold = kRevisedPaper2ConvergenceBlockedRateRangeThreshold;
+    cfg.convergence_window = kRevisedStructuralConvergenceWindow;
+    cfg.convergence_min_steps = kRevisedStructuralConvergenceMinSteps;
+    cfg.convergence_move_rate_threshold = kRevisedStructuralConvergenceMoveRateThreshold;
+    cfg.convergence_blocked_rate_range_threshold = kRevisedStructuralConvergenceBlockedRateRangeThreshold;
     cfg.convergence_entropy_range_threshold = -1.0;
     cfg.convergence_drift_range_threshold = -1.0;
-    cfg.convergence_jammed_blocked_rate_threshold = kRevisedPaper2JammedBlockedRateThreshold;
+    cfg.convergence_jammed_blocked_rate_threshold = kRevisedStructuralJammedBlockedRateThreshold;
 }
 
-void apply_revised_long_horizon_defaults(SimConfig& cfg, int max_steps = kRevisedPaper2LongHorizonSteps) {
+void apply_revised_long_horizon_defaults(SimConfig& cfg, int max_steps = kRevisedStructuralLongHorizonSteps) {
     cfg.stop_policy = "fixed";
     cfg.steps = max_steps;
-    cfg.convergence_window = kRevisedPaper2ConvergenceWindow;
-    cfg.convergence_min_steps = kRevisedPaper2ConvergenceMinSteps;
-    cfg.convergence_move_rate_threshold = kRevisedPaper2ConvergenceMoveRateThreshold;
-    cfg.convergence_blocked_rate_range_threshold = kRevisedPaper2ConvergenceBlockedRateRangeThreshold;
+    cfg.convergence_window = kRevisedStructuralConvergenceWindow;
+    cfg.convergence_min_steps = kRevisedStructuralConvergenceMinSteps;
+    cfg.convergence_move_rate_threshold = kRevisedStructuralConvergenceMoveRateThreshold;
+    cfg.convergence_blocked_rate_range_threshold = kRevisedStructuralConvergenceBlockedRateRangeThreshold;
     cfg.convergence_entropy_range_threshold = -1.0;
     cfg.convergence_drift_range_threshold = -1.0;
-    cfg.convergence_jammed_blocked_rate_threshold = kRevisedPaper2JammedBlockedRateThreshold;
+    cfg.convergence_jammed_blocked_rate_threshold = kRevisedStructuralJammedBlockedRateThreshold;
 }
 
 void apply_revised_strict_baseline_defaults(SimConfig& cfg) {
@@ -2666,13 +2666,13 @@ void apply_empty_neighbor_modes(SimConfig& cfg, const std::string& satisfaction_
     cfg.empty_target_acceptability_mode = target_mode;
 }
 
-SimConfig make_paper2_common_config(int size, int seed, int steps, const std::string& study_scope,
+SimConfig make_structural_common_config(int size, int seed, int steps, const std::string& study_scope,
                                     const std::string& seed_set = "legacy7") {
     SimConfig cfg;
     cfg.size = size;
     cfg.seed = seed;
     cfg.steps = steps;
-    cfg.empty_fraction = kDefaultPaper2VacancyFraction;
+    cfg.empty_fraction = kDefaultStructuralVacancyFraction;
     cfg.social_k = 4;
     cfg.social_rewire_prob = 0.15;
     cfg.residential_weight = 1.0;
@@ -2690,9 +2690,9 @@ SimConfig make_paper2_common_config(int size, int seed, int steps, const std::st
     return cfg;
 }
 
-SimConfig make_paper2_baseline_config(int size, int seed, bool econ, int steps, const std::string& study_scope,
+SimConfig make_structural_baseline_config(int size, int seed, bool econ, int steps, const std::string& study_scope,
                                       const std::string& seed_set = "legacy7") {
-    SimConfig cfg = make_paper2_common_config(size, seed, steps, study_scope, seed_set);
+    SimConfig cfg = make_structural_common_config(size, seed, steps, study_scope, seed_set);
     cfg.variant = "baseline";
     cfg.gcn_layers = 1;
     cfg.similarity = "cosine";
@@ -2702,10 +2702,10 @@ SimConfig make_paper2_baseline_config(int size, int seed, bool econ, int steps, 
     return cfg;
 }
 
-SimConfig make_paper2_latent_config(int size, int seed, const std::string& variant, int layer, const std::string& social_mode,
+SimConfig make_structural_latent_config(int size, int seed, const std::string& variant, int layer, const std::string& social_mode,
                                     bool econ, int steps, const std::string& study_scope,
                                     const std::string& seed_set = "legacy7") {
-    SimConfig cfg = make_paper2_common_config(size, seed, steps, study_scope, seed_set);
+    SimConfig cfg = make_structural_common_config(size, seed, steps, study_scope, seed_set);
     cfg.variant = variant;
     cfg.gcn_layers = layer;
     cfg.similarity = "hybrid";
@@ -2715,16 +2715,16 @@ SimConfig make_paper2_latent_config(int size, int seed, const std::string& varia
     return cfg;
 }
 
-std::vector<SimConfig> build_paper2_core_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_core_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
     const std::vector<int> sizes = build_sizes(min_size, max_size, step_size);
-    const std::vector<int> seeds = selected_seeds_or(paper2_seeds_for("legacy7"));
+    const std::vector<int> seeds = selected_seeds_or(structural_seeds_for("legacy7"));
 
     for (int size : sizes) {
         for (int seed : seeds) {
             for (bool econ : {false, true}) {
-                jobs.push_back(make_paper2_baseline_config(size, seed, econ, kCorePaper2Steps, "core", "legacy7"));
-                jobs.push_back(make_paper2_latent_config(size, seed, "with_influencer", 1, "none", econ, kCorePaper2Steps,
+                jobs.push_back(make_structural_baseline_config(size, seed, econ, kCoreStructuralSteps, "core", "legacy7"));
+                jobs.push_back(make_structural_latent_config(size, seed, "with_influencer", 1, "none", econ, kCoreStructuralSteps,
                                                          "core", "legacy7"));
             }
         }
@@ -2732,10 +2732,10 @@ std::vector<SimConfig> build_paper2_core_jobs(int min_size, int max_size, int st
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_robustness_jobs(int min_size, int max_size, int step_size, bool include_random_robustness) {
+std::vector<SimConfig> build_structural_robustness_jobs(int min_size, int max_size, int step_size, bool include_random_robustness) {
     std::vector<SimConfig> jobs;
     const std::vector<int> sizes = build_sizes(min_size, max_size, step_size);
-    const std::vector<int> seeds = selected_seeds_or(paper2_seeds_for("legacy7"));
+    const std::vector<int> seeds = selected_seeds_or(structural_seeds_for("legacy7"));
     const std::vector<std::string> learned_variants{"without_influencer", "with_influencer"};
     const std::vector<std::string> primary_modes{"none", "small_world"};
 
@@ -2747,21 +2747,21 @@ std::vector<SimConfig> build_paper2_robustness_jobs(int min_size, int max_size, 
                     for (const auto& social_mode : primary_modes) {
                         for (bool econ : {false, true}) {
                             jobs.push_back(
-                                make_paper2_latent_config(size, seed, variant, layer, social_mode, econ, steps, "robustness",
+                                make_structural_latent_config(size, seed, variant, layer, social_mode, econ, steps, "robustness",
                                                           "legacy7"));
                         }
                     }
                     if (include_random_robustness) {
                         for (bool econ : {false, true}) {
                             jobs.push_back(
-                                make_paper2_latent_config(size, seed, variant, layer, "random", econ, steps, "robustness",
+                                make_structural_latent_config(size, seed, variant, layer, "random", econ, steps, "robustness",
                                                           "legacy7"));
                         }
                     }
                 }
             }
             for (bool econ : {false, true}) {
-                jobs.push_back(make_paper2_baseline_config(size, seed, econ, steps, "robustness", "legacy7"));
+                jobs.push_back(make_structural_baseline_config(size, seed, econ, steps, "robustness", "legacy7"));
             }
         }
     }
@@ -2777,9 +2777,9 @@ void append_revised_core_condition_jobs(std::vector<SimConfig>& jobs, const std:
         for (int seed : seeds) {
             for (bool econ : {false, true}) {
                 SimConfig baseline =
-                    make_paper2_baseline_config(size, seed, econ, kRevisedPaper2MaxSteps, study_scope, "revised30");
-                SimConfig latent = make_paper2_latent_config(size, seed, "with_influencer", 1, "none", econ,
-                                                             kRevisedPaper2MaxSteps, study_scope, "revised30");
+                    make_structural_baseline_config(size, seed, econ, kRevisedStructuralMaxSteps, study_scope, "revised30");
+                SimConfig latent = make_structural_latent_config(size, seed, "with_influencer", 1, "none", econ,
+                                                             kRevisedStructuralMaxSteps, study_scope, "revised30");
                 baseline.affordability_margin = affordability_margin;
                 latent.affordability_margin = affordability_margin;
                 baseline.empty_fraction = empty_fraction;
@@ -2803,59 +2803,59 @@ void append_revised_core_condition_jobs(std::vector<SimConfig>& jobs, const std:
     }
 }
 
-std::vector<SimConfig> build_paper2_core_revised_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_core_revised_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
-    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(paper2_seeds_for("revised30")),
-                                       "revised_core", 0.0, kDefaultPaper2VacancyFraction, true);
+    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(structural_seeds_for("revised30")),
+                                       "revised_core", 0.0, kDefaultStructuralVacancyFraction, true);
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_core_revised_strict_jobs(int min_size, int max_size, int step_size,
+std::vector<SimConfig> build_structural_core_revised_strict_jobs(int min_size, int max_size, int step_size,
                                                              double affordability_margin = std::numeric_limits<double>::quiet_NaN(),
                                                              double empty_fraction = std::numeric_limits<double>::quiet_NaN()) {
     std::vector<SimConfig> jobs;
     const double margin = std::isfinite(affordability_margin) ? affordability_margin : 0.0;
-    const double vacancy = std::isfinite(empty_fraction) ? empty_fraction : kDefaultPaper2VacancyFraction;
-    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(paper2_seeds_for("revised30")),
+    const double vacancy = std::isfinite(empty_fraction) ? empty_fraction : kDefaultStructuralVacancyFraction;
+    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(structural_seeds_for("revised30")),
                                        "revised_core_strict", margin, vacancy, true, true);
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_longhorizon_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_longhorizon_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
-    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(paper2_seeds_for("revised30")),
-                                       "longhorizon", 0.0, kDefaultPaper2VacancyFraction, false);
+    append_revised_core_condition_jobs(jobs, build_sizes(min_size, max_size, step_size), selected_seeds_or(structural_seeds_for("revised30")),
+                                       "longhorizon", 0.0, kDefaultStructuralVacancyFraction, false);
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_affordability_sensitivity_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_affordability_sensitivity_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
     const std::vector<int> sizes = build_sizes(min_size, max_size, step_size);
-    const std::vector<int> seeds = selected_seeds_or(paper2_seeds_for("revised30"));
+    const std::vector<int> seeds = selected_seeds_or(structural_seeds_for("revised30"));
     for (double affordability_margin : affordability_margin_sensitivity_values()) {
         append_revised_core_condition_jobs(jobs, sizes, seeds, "affordability_sensitivity", affordability_margin,
-                                           kDefaultPaper2VacancyFraction, true);
+                                           kDefaultStructuralVacancyFraction, true);
     }
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_vacancy_sensitivity_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_vacancy_sensitivity_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
     const std::vector<int> sizes = build_sizes(min_size, max_size, step_size);
-    const std::vector<int> seeds = selected_seeds_or(paper2_seeds_for("revised30"));
+    const std::vector<int> seeds = selected_seeds_or(structural_seeds_for("revised30"));
     for (double vacancy_fraction : vacancy_sensitivity_values()) {
         append_revised_core_condition_jobs(jobs, sizes, seeds, "vacancy_sensitivity", 0.0, vacancy_fraction, true);
     }
     return jobs;
 }
 
-std::vector<SimConfig> build_paper2_empty_neighbor_sensitivity_jobs(int min_size, int max_size, int step_size) {
+std::vector<SimConfig> build_structural_empty_neighbor_sensitivity_jobs(int min_size, int max_size, int step_size) {
     std::vector<SimConfig> jobs;
     const std::vector<int> sizes = build_sizes(min_size, max_size, step_size);
-    const std::vector<int> seeds = selected_seeds_or(paper2_seeds_for("revised30"));
+    const std::vector<int> seeds = selected_seeds_or(structural_seeds_for("revised30"));
     for (const auto& mode : empty_neighbor_mode_sensitivity_values()) {
         append_revised_core_condition_jobs(jobs, sizes, seeds, "empty_neighbor_sensitivity", 0.0,
-                                           kDefaultPaper2VacancyFraction, true, true, mode, mode);
+                                           kDefaultStructuralVacancyFraction, true, true, mode, mode);
     }
     return jobs;
 }
@@ -2892,95 +2892,95 @@ void run_experiments(int workers, int min_size = 20, int max_size = 200, int ste
     print_job_grid_summary("legacy_size_sweep", result);
 }
 
-void run_paper2_core_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/core";
-    prepare_paper2_output_dirs(out_dir);
+void run_structural_core_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20) {
+    fs::path out_dir = "outputs/structural/core";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "legacy7");
 
-    const auto result = run_job_grid(out_dir, build_paper2_core_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_core_legacy", result);
+    const auto result = run_job_grid(out_dir, build_structural_core_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_core_legacy", result);
 }
 
-void run_paper2_robustness_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20,
+void run_structural_robustness_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20,
                                        bool include_random_robustness = false) {
-    fs::path out_dir = "outputs/paper2/robustness";
-    prepare_paper2_output_dirs(out_dir);
+    fs::path out_dir = "outputs/structural/robustness";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "legacy7");
 
     const auto result =
-        run_job_grid(out_dir, build_paper2_robustness_jobs(min_size, max_size, step_size, include_random_robustness),
+        run_job_grid(out_dir, build_structural_robustness_jobs(min_size, max_size, step_size, include_random_robustness),
                      workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_robustness_legacy", result);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_robustness_legacy", result);
 }
 
-void run_paper2_core_revised_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/revised_core";
-    prepare_paper2_output_dirs(out_dir);
+void run_structural_core_revised_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
+    fs::path out_dir = "outputs/structural/revised_core";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
-    const auto result = run_job_grid(out_dir, build_paper2_core_revised_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_core_revised", result);
+    const auto result = run_job_grid(out_dir, build_structural_core_revised_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_core_revised", result);
 }
 
-void run_paper2_core_revised_strict_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20,
+void run_structural_core_revised_strict_experiments(int workers, int min_size = 20, int max_size = 140, int step_size = 20,
                                                 double affordability_margin = std::numeric_limits<double>::quiet_NaN(),
                                                 double empty_fraction = std::numeric_limits<double>::quiet_NaN()) {
-    fs::path out_dir = "outputs/paper2/revised_core_strict";
-    prepare_paper2_output_dirs(out_dir);
+    fs::path out_dir = "outputs/structural/revised_core_strict";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
     const auto result =
-        run_job_grid(out_dir, build_paper2_core_revised_strict_jobs(min_size, max_size, step_size, affordability_margin, empty_fraction),
+        run_job_grid(out_dir, build_structural_core_revised_strict_jobs(min_size, max_size, step_size, affordability_margin, empty_fraction),
                      workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_core_revised_strict", result);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_core_revised_strict", result);
 }
 
-void run_paper2_affordability_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/affordability_sensitivity";
-    prepare_paper2_output_dirs(out_dir);
+void run_structural_affordability_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
+    fs::path out_dir = "outputs/structural/affordability_sensitivity";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
     const auto result =
-        run_job_grid(out_dir, build_paper2_affordability_sensitivity_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_affordability_sensitivity", result);
+        run_job_grid(out_dir, build_structural_affordability_sensitivity_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_affordability_sensitivity", result);
 }
 
-void run_paper2_vacancy_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/vacancy_sensitivity";
-    prepare_paper2_output_dirs(out_dir);
+void run_structural_vacancy_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
+    fs::path out_dir = "outputs/structural/vacancy_sensitivity";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
     const auto result =
-        run_job_grid(out_dir, build_paper2_vacancy_sensitivity_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_vacancy_sensitivity", result);
+        run_job_grid(out_dir, build_structural_vacancy_sensitivity_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_vacancy_sensitivity", result);
 }
 
-void run_paper2_longhorizon_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/longhorizon";
-    prepare_paper2_output_dirs(out_dir);
+void run_structural_longhorizon_experiments(int workers, int min_size = 20, int max_size = 100, int step_size = 20) {
+    fs::path out_dir = "outputs/structural/longhorizon";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
-    const auto result = run_job_grid(out_dir, build_paper2_longhorizon_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_longhorizon", result);
+    const auto result = run_job_grid(out_dir, build_structural_longhorizon_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_longhorizon", result);
 }
 
-void run_paper2_empty_neighbor_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100,
+void run_structural_empty_neighbor_sensitivity_experiments(int workers, int min_size = 20, int max_size = 100,
                                                        int step_size = 20) {
-    fs::path out_dir = "outputs/paper2/empty_neighbor_sensitivity";
-    prepare_paper2_output_dirs(out_dir);
+    fs::path out_dir = "outputs/structural/empty_neighbor_sensitivity";
+    prepare_structural_output_dirs(out_dir);
     write_seed_manifest(out_dir, "revised30");
 
     const auto result =
-        run_job_grid(out_dir, build_paper2_empty_neighbor_sensitivity_jobs(min_size, max_size, step_size), workers, true);
-    write_paper2_summary_outputs(out_dir, result.rows);
-    print_job_grid_summary("paper2_empty_neighbor_sensitivity", result);
+        run_job_grid(out_dir, build_structural_empty_neighbor_sensitivity_jobs(min_size, max_size, step_size), workers, true);
+    write_structural_summary_outputs(out_dir, result.rows);
+    print_job_grid_summary("structural_empty_neighbor_sensitivity", result);
 }
 
 void summarize() {
@@ -3028,28 +3028,28 @@ void summarize() {
 int main(int argc, char** argv) {
     const std::string cmd = argc > 1 ? argv[1] : "run";
     const bool is_run_command =
-        cmd == "run" || cmd == "run_paper2" || cmd == "run_paper2_core" || cmd == "run_paper2_robustness" ||
-        cmd == "run_paper2_core_revised" || cmd == "run_paper2_core_revised_strict" ||
-        cmd == "run_paper2_affordability_sensitivity" || cmd == "run_paper2_vacancy_sensitivity" ||
-        cmd == "run_paper2_longhorizon" || cmd == "run_paper2_empty_neighbor_sensitivity";
+        cmd == "run" || cmd == "run_structural" || cmd == "run_structural_core" || cmd == "run_structural_robustness" ||
+        cmd == "run_structural_core_revised" || cmd == "run_structural_core_revised_strict" ||
+        cmd == "run_structural_affordability_sensitivity" || cmd == "run_structural_vacancy_sensitivity" ||
+        cmd == "run_structural_longhorizon" || cmd == "run_structural_empty_neighbor_sensitivity";
     if (is_run_command) {
         int workers = 4;
         int min_size = 20;
         int max_size = 140;
         if (cmd == "run") {
             max_size = 200;
-        } else if (cmd == "run_paper2_core_revised" || cmd == "run_paper2_affordability_sensitivity" ||
-                   cmd == "run_paper2_vacancy_sensitivity" || cmd == "run_paper2_longhorizon" ||
-                   cmd == "run_paper2_empty_neighbor_sensitivity") {
+        } else if (cmd == "run_structural_core_revised" || cmd == "run_structural_affordability_sensitivity" ||
+                   cmd == "run_structural_vacancy_sensitivity" || cmd == "run_structural_longhorizon" ||
+                   cmd == "run_structural_empty_neighbor_sensitivity") {
             max_size = 100;
         }
         int step_size = 20;
         bool include_random_robustness = false;
         bool log_decisions = false;
-        std::string decision_log_dir = "outputs_ai/decision_logs/paper2";
+        std::string decision_log_dir = "outputs_ai/decision_logs/structural";
         int candidate_sample_size = 32;
         bool log_pre_decision_snapshots = false;
-        std::string snapshot_log_dir = "outputs_ai/diagnostics/paper2_snapshot_equivalence/snapshots";
+        std::string snapshot_log_dir = "outputs_ai/diagnostics/structural_snapshot_equivalence/snapshots";
         int snapshot_max_steps = -1;
         int snapshot_max_decisions = -1;
         std::string snapshot_format = "csv";
@@ -3111,30 +3111,30 @@ int main(int argc, char** argv) {
         g_record_frames = record_frames;
         g_seed_override = selected_seeds;
         if (cmd == "run") run_experiments(workers, min_size, max_size, step_size);
-        if (cmd == "run_paper2" || cmd == "run_paper2_core") {
-            run_paper2_core_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural" || cmd == "run_structural_core") {
+            run_structural_core_experiments(workers, min_size, max_size, step_size);
         }
-        if (cmd == "run_paper2_robustness") {
-            run_paper2_robustness_experiments(workers, min_size, max_size, step_size, include_random_robustness);
+        if (cmd == "run_structural_robustness") {
+            run_structural_robustness_experiments(workers, min_size, max_size, step_size, include_random_robustness);
         }
-        if (cmd == "run_paper2_core_revised") {
-            run_paper2_core_revised_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural_core_revised") {
+            run_structural_core_revised_experiments(workers, min_size, max_size, step_size);
         }
-        if (cmd == "run_paper2_core_revised_strict") {
-            run_paper2_core_revised_strict_experiments(workers, min_size, max_size, step_size,
+        if (cmd == "run_structural_core_revised_strict") {
+            run_structural_core_revised_strict_experiments(workers, min_size, max_size, step_size,
                                                        affordability_margin_override, vacancy_fraction_override);
         }
-        if (cmd == "run_paper2_affordability_sensitivity") {
-            run_paper2_affordability_sensitivity_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural_affordability_sensitivity") {
+            run_structural_affordability_sensitivity_experiments(workers, min_size, max_size, step_size);
         }
-        if (cmd == "run_paper2_vacancy_sensitivity") {
-            run_paper2_vacancy_sensitivity_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural_vacancy_sensitivity") {
+            run_structural_vacancy_sensitivity_experiments(workers, min_size, max_size, step_size);
         }
-        if (cmd == "run_paper2_longhorizon") {
-            run_paper2_longhorizon_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural_longhorizon") {
+            run_structural_longhorizon_experiments(workers, min_size, max_size, step_size);
         }
-        if (cmd == "run_paper2_empty_neighbor_sensitivity") {
-            run_paper2_empty_neighbor_sensitivity_experiments(workers, min_size, max_size, step_size);
+        if (cmd == "run_structural_empty_neighbor_sensitivity") {
+            run_structural_empty_neighbor_sensitivity_experiments(workers, min_size, max_size, step_size);
         }
         return 0;
     }
@@ -3142,9 +3142,9 @@ int main(int argc, char** argv) {
         summarize();
         return 0;
     }
-    std::cerr << "usage: sgnn_runner [run|run_paper2|run_paper2_core|run_paper2_robustness|run_paper2_core_revised|"
-                 "run_paper2_core_revised_strict|run_paper2_affordability_sensitivity|run_paper2_vacancy_sensitivity|"
-                 "run_paper2_longhorizon|run_paper2_empty_neighbor_sensitivity "
+    std::cerr << "usage: sgnn_runner [run|run_structural|run_structural_core|run_structural_robustness|run_structural_core_revised|"
+                 "run_structural_core_revised_strict|run_structural_affordability_sensitivity|run_structural_vacancy_sensitivity|"
+                 "run_structural_longhorizon|run_structural_empty_neighbor_sensitivity "
                  "--workers N --min-size A --max-size B --step-size C [--seeds 11,42] [--include-random-robustness 1] "
                  "[--affordability-margin X --vacancy-fraction X] [--no-frames] "
                  "[--log-decisions --decision-log-dir DIR --candidate-sample-size N] "
