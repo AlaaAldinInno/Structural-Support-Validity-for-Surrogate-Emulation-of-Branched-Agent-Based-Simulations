@@ -118,6 +118,3 @@ Integrity and runtime-estimate scripts should run in seconds. Grouped CV and MLP
 - Structural zeros after masking are guaranteed by construction; the empirical question is whether unmasked surrogates violate support and whether masked surrogates retain useful economy-active accuracy.
 - Response-surface analysis is simulator-internal and does not support real-world causal or policy claims.
 
-## Citation
-
-See `CITATION.cff`. Repository URL and DOI should be added after GitHub upload or archival release.
