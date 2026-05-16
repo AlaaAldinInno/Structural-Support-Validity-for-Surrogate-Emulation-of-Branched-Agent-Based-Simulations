@@ -13,12 +13,6 @@ This repository contains the lightweight code and processed data for evaluating 
 - Capacity-ablation, two-stage structural baseline, response-surface, and runtime-estimate artifacts.
 - Scripts for regenerating lightweight tables and figures from included processed data.
 
-## What Is Not Included
-
-- Manuscript LaTeX source or manuscript PDFs.
-- Old manuscripts, previous paper folders, or thesis folders.
-- Large raw simulator outputs, frame archives, build artifacts, and private machine paths.
-- Legacy active-acquisition experiments not needed for the final structural-support results.
 
 ## Install Dependencies
 
